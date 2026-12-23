@@ -114,6 +114,42 @@ test_that("invalid arguments return NULL",{
   
 })
 
+test_that("zero or negative fitness observations return NULL with informative message",{
+  zero_fitness_data <- sp_data
+  zero_fitness_data$fitness[1] <- 0
+  expect_message(
+    zero_fit <- cxr_pm_fit(data = zero_fitness_data,
+                           focal_column = my.sp,
+                           model_family = "BH",
+                           optimization_method = "bobyqa",
+                           alpha_form = "pairwise",
+                           lambda_cov_form = "none",
+                           alpha_cov_form = "none",
+                           initial_values = initial_values[["BH"]],
+                           lower_bounds = lower_bounds[["BH"]],
+                           upper_bounds = upper_bounds[["BH"]]),
+    "fitness.*<= 0"
+  )
+  expect_null(zero_fit)
+
+  neg_fitness_data <- sp_data
+  neg_fitness_data$fitness[1] <- -1
+  expect_message(
+    neg_fit <- cxr_pm_fit(data = neg_fitness_data,
+                          focal_column = my.sp,
+                          model_family = "BH",
+                          optimization_method = "bobyqa",
+                          alpha_form = "pairwise",
+                          lambda_cov_form = "none",
+                          alpha_cov_form = "none",
+                          initial_values = initial_values[["BH"]],
+                          lower_bounds = lower_bounds[["BH"]],
+                          upper_bounds = upper_bounds[["BH"]]),
+    "fitness.*<= 0"
+  )
+  expect_null(neg_fit)
+})
+
 test_that("parameter form 1 returns valid object", {
   
   for(im in 1:length(model_families)){
