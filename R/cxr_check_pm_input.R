@@ -42,6 +42,20 @@ cxr_check_pm_input <- function(data,
     4) data and covariates (if present) have the same number of observations")
   }
   
+  # check that fitness values are strictly positive before internal log-transformation
+  t6 <- TRUE
+  if(t1){
+    if(any(data$fitness <= 0)){
+      t6 <- FALSE
+      if(is.null(input.message)){
+        input.message <- paste(
+          "cxr_pm_fit ERROR: 'fitness' column contains values <= 0.",
+          "Fitness values are log-transformed internally, so all fitness observations must be > 0."
+        )
+      }
+    }
+  }
+  
   # check covariates if alpha_cov or lambda_cov are to be fit
   t2 <- !(is.null(covariates) & (alpha_cov_form != "none" | lambda_cov_form != "none"))
   if(!t2){
@@ -126,7 +140,7 @@ cxr_check_pm_input <- function(data,
     is specified either in 'initial_values' or 'fixed_terms', otherwise the function will fail."
   }
   
-  if(!all(c(t1,t2,t3,t4,t5))){
+  if(!all(c(t1,t2,t3,t4,t5,t6))){
     input.ok <- "error"
   }else{
     if(any(c(w1,w2))){
